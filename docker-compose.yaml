@@ -1,17 +1,72 @@
+# Objectif peer1 ping peer 2 through the nat
+
 services:
   my_provider:
     provider:
-      # type: ./target/debug/docker-provider
-      type: docker-provider
-  app:
+      type: ./target/debug/docker-provider
+      # type: docker-provider
+  # app:
+  #   image: busybox:musl
+  #   depends_on:
+  #      - my_provider
+  #   command: printenv
+  #   networks:
+  #     - switch
+  my-router:
+    image: nicolaka/netshoot:v0.14
+    cap_add:
+      - NET_ADMIN
+    networks:
+      network-a:
+        # ipv4_address: 172.28.0.3
+      network-b:
+     # It's working but you need also do manually add my router as the default route to all the peers
+     # ip route del default
+     # ip route add default via <THIS CONTAINER IP>
+    command: ["sh", "-c", "iptables -t nat -A POSTROUTING -o eth1 -j MASQUERADE && sleep infinity"]
+    # alpin versoin
+    # command: ["sh", "-c", "apk add --no-cache iptables && iptables -t nat -A POSTROUTING -o eth1 -j MASQUERADE && sleep infinity"]
+
+  peer1:
     image: busybox:musl
-    depends_on:
-       - my_provider
-    command: printenv
-    # networks:
-    #   - test_nat
+    networks:
+      - network-a
+    command: sleep infinity
 
-# networks:
-#   test_nat:
-#     external: true
+  peer2:
+    image: busybox:musl
+    networks:
+      - network-b
+    command: sleep infinity
+    
 
+networks:
+  # switch:
+  #   internal: true
+    # driver: bridge
+    # # https://docs.docker.com/engine/network/drivers/bridge/#options
+    # driver_opts:
+    #   # https://docs.docker.com/engine/network/drivers/bridge/#skip-bridge-ip-address-configuration
+    #   com.docker.network.bridge.inhibit_ipv4: "true"
+    #   com.docker.network.bridge.inhibit_ipv6: "true"
+    #   com.docker.network.bridge.name: br0
+    #   com.docker.network.bridge.gateway_mode_ipv4: "routed"
+      # com.docker.network.bridge.enable_ip_masquerade: "false"
+  network-a:
+    # internal: true
+    # ipam:
+    #   driver: default
+      # config:
+      #   - subnet: 172.28.0.0/16 
+      #     # setting the gateway to another container don't work
+      #     # https://github.com/moby/moby/issues/48193
+      #     gateway: 172.28.0.3
+    # internal: true
+    driver_opts:
+      com.docker.network.bridge.inhibit_ipv4: "true"
+      # com.docker.network.bridge.inhibit_ipv6: "true"
+    #   com.docker.network.bridge.enable_ip_masquerade: "false"
+  network-b:
+    # internal: true
+    driver_opts:
+      com.docker.network.bridge.inhibit_ipv4: "true"
