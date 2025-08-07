@@ -1,0 +1,17 @@
+services:
+  my_provider:
+    provider:
+      # type: ./target/debug/docker-provider
+      type: docker-provider
+  app:
+    image: busybox:musl
+    depends_on:
+       - my_provider
+    command: printenv
+    # networks:
+    #   - test_nat
+
+# networks:
+#   test_nat:
+#     external: true
+

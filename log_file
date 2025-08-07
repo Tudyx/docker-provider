@@ -1,0 +1,20 @@
+args begin:
+/home/teddy/.cargo/bin/docker-provider
+compose
+metadata
+args end
+Args { command: Compose(ComposeArgs { project_name: None, command: Metadata }) }
+args begin:
+/home/teddy/.cargo/bin/docker-provider
+compose
+--project-name
+docker-provider
+up
+my_provider
+args end
+error: unexpected argument 'my_provider' found
+
+Usage: docker-provider compose up
+
+For more information, try '--help'.
+
